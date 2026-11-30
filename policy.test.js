@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const p = require('./policy.js');
+const base = {location:'Daly City',service:'Behind-the-Wheel Drive Test',today:'2026-11-10',labels:[16,17,18,19,20].map(d=>`November ${d}, 2026 Nearby Office Times`)};
+assert.equal(p.inspect(base).status,'no-slots');
+assert.equal(p.inspect({...base,labels:[...base.labels,'November 16, 2026 Open Times']}).status,'found');
+assert.equal(p.inspect({...base,location:'San Francisco'}).status,'wrong-page');
+assert.equal(p.inspect({...base,labels:[]}).status,'unknown');
+assert.equal(p.inspect({...base,labels:['December 7, 2026 Open Times']}).status,'unknown');
+assert.equal(p.inspect({...base,today:'2026-11-21'}).status,'expired');
+assert.equal(p.inspect({...base,labels:['November 20, 2026 Open Times']}).status,'found');
+const allOpen = [17, 20, 16, 18, 19].map(d => `November ${d}, 2026 Open Times`);
+assert.equal(p.inspect({...base,labels:allOpen}).dates.join('|'), [20, 19, 18, 17, 16].map(d => `November ${d}, 2026`).join('|'));
+assert.equal(p.expandCalendarLabel('20 Nearby Office Times', 'NOVEMBER 2026'), 'November 20, 2026 Nearby Office Times');
+assert.equal(p.expandCalendarLabel('20 Open Times', 'DECEMBER 2026'), '20 Open Times');
+console.log('10 policy checks passed');
