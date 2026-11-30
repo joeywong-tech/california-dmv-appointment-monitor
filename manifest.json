@@ -1,7 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Daly City DMV November 2026 Monitor",
-  "version": "1.0.0",
-  "description": "Monitor only Daly City November 16–20, 2026 in your existing DMV session. No personal data storage.",
-  "content_scripts": [{"matches": ["https://www.dmv.ca.gov/portal/appointments/*", "https://dmv.ca.gov/portal/appointments/*"], "js": ["policy.js", "monitor.js"], "run_at": "document_idle"}]
+  "name": "California DMV Appointment Monitor",
+  "version": "1.2.1",
+  "description": "Updated Nov 30, 2026: Choose a California DMV office and preferred dates to monitor drive-test openings.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.dmv.ca.gov/portal/appointments/*",
+        "https://dmv.ca.gov/portal/appointments/*"
+      ],
+      "js": [
+        "policy.js",
+        "monitor.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
