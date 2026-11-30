@@ -2,6 +2,7 @@
   'use strict';
   const datePath = '/portal/appointments/select-date';
   const officePath = '/portal/appointments/select-location';
+  const REFRESH_INTERVAL_MS = 120000;
   let running = false;
   let timer;
   let alertAudio;
@@ -101,7 +102,7 @@
       notificationTimer = setTimeout(() => alert(message + ' Check the DMV page to choose a time.'), 1500);
     } else if (result.status === 'no-slots') {
       status.textContent = 'Checked '+new Date().toLocaleTimeString()+': nearby offices only. Next check in 120 seconds.';
-      timer = setTimeout(refreshCalendar, 120000);
+      timer = setTimeout(refreshCalendar, REFRESH_INTERVAL_MS);
     } else {
       stop(result.status === 'unknown' ? 'Paused: the calendar does not show all selected dates. Open the matching month or narrow your date range, then restart.' : 'Paused ('+result.status+'): availability could not be verified.');
     }
@@ -113,10 +114,11 @@
   function calendarButtons() {
     const calendar = document.querySelector('section.appointments__date');
     if (!calendar) return [];
-    const month = [...calendar.querySelectorAll('*')].find(element =>
+    const months = [...calendar.querySelectorAll('*')].filter(element =>
       element.childElementCount === 0 && visible(element) &&
       /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}$/i.test(element.textContent.trim())
     );
+    const month = months.length === 1 ? months[0] : null;
     return [...calendar.querySelectorAll('button,[role="button"]')]
       .filter(visible)
       .map(button => ({button, label: DMVPolicy.expandCalendarLabel(
@@ -138,7 +140,7 @@
   }
 
   function findOfficeButton() {
-    const path = location.pathname;
+    const path = location.pathname.replace(/\/$/, '');
     if (path !== officePath && !path.startsWith(officePath + '/')) return null;
     const buttons = [...document.querySelectorAll('button.btn--select-loc')];
     const matches = buttons.filter(button => {
@@ -157,9 +159,12 @@
     if (!running) return;
     const links = [...document.querySelectorAll('a')].filter(link =>
       visible(link) && link.textContent.trim() === 'Edit Location' &&
-      link.origin === location.origin && link.pathname === officePath
+      link.origin === location.origin && link.pathname.replace(/\/$/, '') === officePath
     );
-    if (location.pathname !== datePath || links.length !== 1) {
+    const headings = [...document.querySelectorAll('h2')].filter(visible).map(e => e.textContent.trim());
+    if (location.pathname.replace(/\/$/, '') !== datePath || links.length !== 1 ||
+        !headings.some(text => DMVPolicy.sameOffice(text, selectedRange.expectedLocation)) ||
+        !headings.includes('Behind-the-Wheel Drive Test')) {
       stop('Paused: the selected office calendar is no longer open.');
       return;
     }
@@ -167,7 +172,7 @@
     links[0].click();
     waitFor(findOfficeButton, button => {
       button.click();
-      waitFor(() => location.pathname === datePath &&
+      waitFor(() => location.pathname.replace(/\/$/, '') === datePath &&
         calendarButtons().some(({label}) => / (Open Times|Nearby Office Times)$/.test(label)), check, 'Paused: DMV did not return the updated calendar.');
     }, 'Paused: could not uniquely identify the selected office button. Select the office yourself and restart.');
   }

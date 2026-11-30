@@ -1,0 +1,12 @@
+{
+  "name": "california-dmv-appointment-monitor",
+  "version": "1.2.2",
+  "private": true,
+  "description": "California DMV Appointment Monitor \u2014 experimental Chrome extension",
+  "scripts": {
+    "test": "node policy.test.js && node monitor.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

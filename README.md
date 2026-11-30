@@ -1,8 +1,12 @@
 # California DMV Appointment Monitor — Beta
 
-Updated November 30, 2026 · Version 1.2.1
+Updated November 30, 2026 · Version 1.2.2
 
 A Chrome extension that monitors drive-test openings for one selected California DMV office and an inclusive date range. Includes 7-, 14-, and 30-day shortcuts. This is an independent project, not affiliated with the California DMV.
+
+## Why this project exists
+
+Created by **Joey Wong with AI coding assistance** as a learning and portfolio project: turning a repetitive appointment-checking task into a configurable browser tool. Joey directed the requirements and iteration; AI assisted with coding, tests, review, and documentation. You are welcome to fork it and adapt the office/date preferences, interface, and monitoring behavior. See [CONTRIBUTING.md](CONTRIBUTING.md) for a code map and [PROVENANCE.md](PROVENANCE.md) for the earlier project context and source limitations.
 
 ## Before you start
 
@@ -30,18 +34,25 @@ Enter identity information only in the official DMV form. The extension does not
 
 ## Validation status
 
-**Beta: no live appointment-calendar end-to-end validation yet.** The author's account could not enter the calendar because DMV reported that it was not eligible to schedule a drive test.
+**Beta: no live appointment-calendar end-to-end validation yet.** Validation against the current DMV calendar requires an eligible volunteer using their own session. Simulated results do not guarantee real-world availability or successful booking.
 
 - 24 date/office policy checks passed.
-- 17 offline integration scenarios passed using simulated DOM objects, a simulated clock, and simulated audio/alerts. They execute the real `policy.js` and `monitor.js` without contacting DMV or using identity information.
-- Chrome smoke testing verified extension loading, date shortcuts, and stopping on the pre-calendar page. Version 1.2.1 was reloaded in Chrome and its first-panel identity reminder was visually verified on the DMV service-selection page.
+- 22 offline integration scenarios passed using simulated DOM objects, a simulated clock, and simulated audio/alerts. They execute the real `policy.js` and `monitor.js` without contacting DMV or using identity information.
+- Chrome smoke testing verified extension loading, date shortcuts, and stopping on the pre-calendar page. Version 1.2.2 was reloaded in Chrome and its first-panel identity reminder was visually verified on the DMV service-selection page.
+- Version 1.2.2 adds safeguards for ambiguous month headings, mid-interval office/service changes, and trailing-slash URLs; all automated checks passed.
 - Simulations do not verify DMV's current calendar markup, actual server refresh, real slot availability, or audible speaker output. Testing by an eligible volunteer is still needed.
 
-With Node.js installed, run:
+With Node.js 18 or later installed, run (no dependency installation required):
 
 ```sh
-node policy.test.js
-node monitor.test.js
+npm test
 ```
 
 The simulations cover matching and mismatched offices/services/dates, nearby-only results, disabled buttons, short labels, refresh, notifications, cancellation, and ambiguous office selection. No network requests are made by the test harness.
+
+
+## License and reuse
+
+MIT license, subject to the rights and provenance scope described in [PROVENANCE.md](PROVENANCE.md). You may modify and redistribute the licensed work, including commercially, while retaining the copyright and permission notices. See [LICENSE](LICENSE). The initial extension's full creation history is unavailable; the source review is not a legal clearance. The MIT notice does not grant rights in third-party material or authorize automated access to DMV.
+
+This is experimental software provided as is, without a promise of appointments, uninterrupted monitoring, or compatibility with future DMV website changes.

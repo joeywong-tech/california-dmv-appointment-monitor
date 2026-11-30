@@ -18,10 +18,10 @@ function fixture(options = {}) {
   const visible = text => ({textContent:text, childElementCount:0, getClientRects:()=>[{}]});
   const headings = [visible(options.office || 'San Francisco'), visible(options.service || 'Behind-the-Wheel Drive Test')];
   const button = (label, disabled=false) => ({...visible(label), disabled, innerText:label,
-    getAttribute:name=>name==='aria-label'?label:null, click:()=>events.push('date:'+label)});
+    getAttribute:name=>name==='aria-label'?label:(name==='aria-disabled' && options.ariaDisabled?'true':null), click:()=>events.push('date:'+label)});
   let dates = (options.labels || ['December 1, 2026 Nearby Office Times']).map(label=>button(label, options.disabled));
-  const month = visible(options.month || 'DECEMBER 2026');
-  const calendar = {querySelectorAll:selector=>selector==='*'?[month]:dates};
+  const months = (options.months || [options.month || 'DECEMBER 2026']).map(visible);
+  const calendar = {querySelectorAll:selector=>selector==='*'?months:dates};
   const document = {
     title:'DMV fixture', body:{},
     createElement:()=>({attachShadow:()=>root}), documentElement:{appendChild(){}},
@@ -55,7 +55,7 @@ function fixture(options = {}) {
     elements['#start'].onclick();
   }
   function advance(delay){tick+=delay;for(const [id,task] of [...tasks])if(task.delay<=delay){tasks.delete(id);task.fn();}}
-  return {elements,presets,root,start,advance,events,tasks,document};
+  return {elements,presets,root,start,advance,events,tasks,document,headings,loc};
 }
 
 module.exports = (async () => {
@@ -135,6 +135,26 @@ module.exports = (async () => {
     const f=fixture({officeCards:['San Francisco','San Francisco']});f.start();f.advance(120000);
     f.advance(15001);assert.match(f.elements['#status'].textContent,/could not uniquely identify/);
     assert.equal(f.events.some(e=>e.startsWith('office:')),false);
+  });
+  await test('multiple visible months cannot mislabel short dates',()=>{
+    const f=fixture({months:['DECEMBER 2026','JANUARY 2027'],labels:['1 Open Times']});f.start();
+    assert.equal(f.events.length,0);assert.match(f.elements['#status'].textContent,/does not show all/);
+  });
+  await test('switching office during a refresh interval stops without navigating',()=>{
+    const f=fixture();f.start();f.headings[0].textContent='Oakland';f.advance(120000);
+    assert.equal(f.events.length,0);assert.match(f.elements['#status'].textContent,/no longer open/);
+  });
+  await test('switching service during a refresh interval stops without navigating',()=>{
+    const f=fixture();f.start();f.headings[1].textContent='Registration';f.advance(120000);
+    assert.equal(f.events.length,0);assert.match(f.elements['#status'].textContent,/no longer open/);
+  });
+  await test('calendar paths ending with a slash can refresh',()=>{
+    const f=fixture({path:'/portal/appointments/select-date/'});f.start();f.advance(120000);
+    assert.ok(f.events.includes('office:San Francisco'));assert.match(f.document.title,/SLOT FOUND/);
+  });
+  await test('aria-disabled dates cannot cause an opening alert',()=>{
+    const f=fixture({labels:['December 1, 2026 Open Times'],ariaDisabled:true});f.start();
+    assert.equal(f.events.length,0);assert.match(f.elements['#status'].textContent,/Paused/);
   });
   console.log(`${count} offline integration scenarios passed`);
   return {count, passed};

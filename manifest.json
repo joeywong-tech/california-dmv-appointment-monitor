@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "California DMV Appointment Monitor",
-  "version": "1.2.1",
-  "description": "Updated Nov 30, 2026: Choose a California DMV office and preferred dates to monitor drive-test openings.",
+  "version": "1.2.2",
+  "description": "Updated Nov 30, 2026: Beta monitor for California DMV drive-test openings. Choose an office and date range.",
   "content_scripts": [
     {
       "matches": [
